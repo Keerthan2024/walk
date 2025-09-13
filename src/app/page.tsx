@@ -42,8 +42,11 @@ function AuthenticatedPage() {
     );
 }
 
+// Defining props explicitly as empty can help prevent Next.js from passing down
+// router params in a way that causes enumeration errors.
+type HomeProps = {};
 
-export default function Home({}: {}) {
+export default function Home({}: HomeProps) {
   return (
       <AuthenticatedPage />
   );
