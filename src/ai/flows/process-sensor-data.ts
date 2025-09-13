@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -39,8 +40,13 @@ const prompt = ai.definePrompt({
   Accelerometer Data: {{{accelerometerData}}}
   Gyroscope Data: {{{gyroscopeData}}}
 
-  Based on the input strings, which describe a user's walking phase (e.g., "enrollment" or "auth"), generate a brief, descriptive analysis of the walking pattern.
-  Example walking pattern: "Smooth, rhythmic steps with moderate pace and minimal lateral sway."
+  The input strings describe a user's walking phase (e.g., "enrollment" or "auth").
+  - If the phase is 'enrollment', this is a baseline recording. Describe it as a clean, reference pattern.
+  - If the phase is 'auth', this is a verification attempt. Describe it as a live pattern being compared to a baseline.
+
+  Generate a brief, descriptive analysis of the walking pattern.
+  Example for 'enrollment': "Baseline pattern established: Smooth, rhythmic steps with moderate pace and minimal lateral sway."
+  Example for 'auth': "Live pattern captured: Shows a slightly faster pace with minor variations in step consistency."
 
   Format your output as a valid JSON object.
   `,
