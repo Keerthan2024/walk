@@ -8,10 +8,9 @@ import { AuthStatus } from "@/components/ui/auth-status";
 import { GlassyCard } from "@/components/ui/glassy-card";
 import { GlowingButton } from "@/components/ui/glowing-button";
 import { SensorChart } from "@/components/ui/sensor-chart";
-import { Fingerprint, Footprints, BarChart, LogOut, Upload, Play, Video, Redo, Square, Save, UserPlus } from "lucide-react";
+import { Fingerprint, Footprints, BarChart, Upload, Play, Video, Redo, Square, Save } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
@@ -31,7 +30,6 @@ export function GaitGuardDashboard() {
   const [authResult, setAuthResult] = useState<DetermineAuthenticationDecisionOutput | null>(null);
   const [fusionStrategy, setFusionStrategy] = useState<FusionStrategy>("decision-level");
   
-  const { user, signOut } = useAuth();
   const { toast } = useToast();
   
   const videoInputRef = useRef<HTMLInputElement>(null);
@@ -351,7 +349,7 @@ export function GaitGuardDashboard() {
         <GlassyCard>
           <div className="p-6 flex flex-col items-center justify-between text-center h-auto min-h-[28rem]">
              <h2 className="font-headline text-2xl font-bold">
-              {appPhase === 'enrollment' ? 'Enrollment Process' : `Authentication for ${user?.displayName || 'User'}`}
+              {appPhase === 'enrollment' ? 'Enrollment Process' : `Authentication for ${personName || 'Enrolled User'}`}
             </h2>
             <div className="flex-grow flex items-center justify-center my-4">
               <AuthStatus
@@ -377,10 +375,6 @@ export function GaitGuardDashboard() {
                   <Footprints className="h-6 w-6 text-primary" />
                   <h2 className="font-headline text-2xl font-bold">Pose Analysis</h2>
                 </div>
-                <Button onClick={signOut} variant="outline" size="sm" className="bg-transparent">
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Sign Out
-                </Button>
              </div>
              <div className="flex justify-center items-center h-48 bg-background/50 rounded-md overflow-hidden relative">
                 {uploadedVideo ? (
@@ -465,5 +459,3 @@ export function GaitGuardDashboard() {
     </div>
   );
 }
-
-    
