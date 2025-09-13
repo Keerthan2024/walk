@@ -2,6 +2,8 @@ import {
   getAuth,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   GoogleAuthProvider,
   signOut as firebaseSignOut,
   createUserWithEmailAndPassword,
@@ -14,9 +16,20 @@ import { app } from './config';
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
+export const isMobileDevice = () => {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+}
+
 export const signInWithGoogle = () => {
+  if (isMobileDevice()) {
+    return signInWithRedirect(auth, provider);
+  }
   return signInWithPopup(auth, provider);
 };
+
+export const getGoogleRedirectResult = () => {
+    return getRedirectResult(auth);
+}
 
 export const signOut = () => {
   return firebaseSignOut(auth);

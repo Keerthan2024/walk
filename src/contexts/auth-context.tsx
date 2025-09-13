@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { onAuthStateChange, signInWithGoogle as firebaseSignIn, signOut as firebaseSignOut, signUpWithEmail as firebaseSignUp, signInWithEmail as firebaseSignInWithEmail } from '@/lib/firebase/auth';
+import { onAuthStateChange, signInWithGoogle as firebaseSignIn, signOut as firebaseSignOut, signUpWithEmail as firebaseSignUp, signInWithEmail as firebaseSignInWithEmail, getGoogleRedirectResult, isMobileDevice } from '@/lib/firebase/auth';
 import { useToast } from "@/hooks/use-toast";
 
 interface AuthContextType {
@@ -27,12 +27,37 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setLoading(false);
     });
 
+    // Handle redirect result on mobile
+    if (isMobileDevice()) {
+        getGoogleRedirectResult().then((result) => {
+            if (result) {
+                // This gives you a Google Access Token. You can use it to access the Google API.
+                const credential = GoogleAuthProvider.credentialFromResult(result);
+                const token = credential?.accessToken;
+                // The signed-in user info.
+                const user = result.user;
+                setUser(user);
+            }
+        }).catch((error) => {
+            console.error("Error getting redirect result: ", error);
+             toast({
+                variant: "destructive",
+                title: "Sign-in Failed",
+                description: "Could not complete sign-in with Google. Please try again.",
+            });
+        }).finally(() => {
+            setLoading(false);
+        });
+    }
+
     return () => unsubscribe();
-  }, []);
+  }, [toast]);
 
   const signInWithGoogle = async () => {
+    setLoading(true);
     try {
       await firebaseSignIn();
+      // For popup, auth state change will handle it. Redirect will navigate away.
     } catch (error) {
       console.error("Error signing in with Google: ", error);
       toast({
@@ -40,6 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         title: "Sign-in Failed",
         description: "Could not sign you in with Google. Please try again.",
       });
+      setLoading(false);
     }
   };
 
@@ -93,7 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       toast({
         variant: "destructive",
         title: "Sign-in Failed",
-        description: error.message || "Could not sign you in. Please check your credentials.",
+        description: "Could not sign you in. Please check your credentials.",
       });
     }
   }
