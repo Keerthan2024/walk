@@ -31,8 +31,8 @@ export async function recordGaitData(input: RecordGaitDataInput): Promise<Record
     await wait(3000); // Simulate recording time for 15 steps
 
     const mockSensorData = {
-      accelerometerData: "Series of accelerometer readings from 15 steps",
-      gyroscopeData: "Series of gyroscope readings from 15 steps",
+      accelerometerData: "Series of accelerometer readings from 15 steps (enrollment)",
+      gyroscopeData: "Series of gyroscope readings from 15 steps (enrollment)",
     };
 
     // The video data is now passed directly to the AI flow
@@ -76,16 +76,15 @@ export async function runGaitAuthentication(
     };
 
     // In a real app, the AI flow would do a more complex comparison.
-    // Here, we simulate this by generating new analysis results and comparing them.
-    // To make it more "real", we'll slightly alter the confidence from the reference.
+    // Here, we simulate this by generating new analysis results.
     const [sensorResult, poseResult] = await Promise.all([
       processSensorData(mockAuthSensorData),
       analyzePoseFeatures(mockAuthPoseData),
     ]);
     
     // Simulate comparing the new data with the reference data.
-    // A simple similarity might be to see how close the new confidence is to the old one.
-    // For this demo, we'll just use the new results directly. A real implementation would need a more robust comparison model.
+    // We pass the new results to the decision flow. A real implementation would
+    // pass both reference and new data for a more robust comparison model.
     const authInput: DetermineAuthenticationDecisionInput = {
       sensorConfidence: sensorResult.confidenceScore,
       poseConfidence: poseResult.confidence,
@@ -95,17 +94,15 @@ export async function runGaitAuthentication(
 
     const finalDecision = await determineAuthenticationDecision(authInput);
 
-    // Add a check against the threshold here.
-    if (finalDecision.confidenceScore > authInput.threshold) {
+    // The AI flow now handles the decision based on the threshold.
+    if (finalDecision.authenticationDecision === "Authorized") {
         return {
             ...finalDecision,
-            authenticationDecision: "Authorized",
             reason: `Pattern matched. Access granted. Confidence: ${(finalDecision.confidenceScore * 100).toFixed(1)}%`
         };
     } else {
         return {
             ...finalDecision,
-            authenticationDecision: "Unauthorized",
             reason: `Pattern not matched. Access denied. Confidence: ${(finalDecision.confidenceScore * 100).toFixed(1)}%`
         };
     }
@@ -119,3 +116,4 @@ export async function runGaitAuthentication(
     };
   }
 }
+
