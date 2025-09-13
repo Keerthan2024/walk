@@ -20,7 +20,7 @@ export type ProcessSensorDataInput = z.infer<typeof ProcessSensorDataInputSchema
 
 const ProcessSensorDataOutputSchema = z.object({
   walkingPattern: z.string().describe('Extracted walking pattern from sensor data.'),
-  confidenceScore: z.number().describe('Confidence score of the extracted pattern.'),
+  confidenceScore: z.number().describe('Confidence score of the extracted pattern (0.0 to 1.0).'),
 });
 export type ProcessSensorDataOutput = z.infer<typeof ProcessSensorDataOutputSchema>;
 
@@ -35,14 +35,15 @@ const prompt = ai.definePrompt({
   prompt: `You are a sensor data analysis expert specializing in human movement.
 
   Analyze the provided accelerometer and gyroscope data to identify walking patterns.
-  Provide a concise, plausible description of the walking pattern and a confidence score (0-1) indicating the certainty of the identified pattern.
+  Provide a concise, plausible description of the walking pattern and a confidence score indicating the certainty of the identified pattern.
+  The confidence score must be a number between 0.0 and 1.0.
 
   Accelerometer Data: {{{accelerometerData}}}
   Gyroscope Data: {{{gyroscopeData}}}
 
   The input strings describe a user's walking phase (e.g., "enrollment" or "auth").
-  - If the phase is 'enrollment', this is a baseline recording. Describe it as a clean, reference pattern.
-  - If the phase is 'auth', this is a verification attempt. Describe it as a live pattern being compared to a baseline.
+  - If the phase is 'enrollment', this is a baseline recording. Describe it as a clean, reference pattern and assign a higher confidence score (e.g., > 0.8).
+  - If the phase is 'auth', this is a verification attempt. Describe it as a live pattern being compared to a baseline and assign a slightly more varied confidence score.
 
   Generate a brief, descriptive analysis of the walking pattern.
   Example for 'enrollment': "Baseline pattern established: Smooth, rhythmic steps with moderate pace and minimal lateral sway."
