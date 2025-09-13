@@ -31,13 +31,18 @@ const prompt = ai.definePrompt({
   name: 'processSensorDataPrompt',
   input: {schema: ProcessSensorDataInputSchema},
   output: {schema: ProcessSensorDataOutputSchema},
-  prompt: `You are a sensor data analysis expert.
+  prompt: `You are a sensor data analysis expert specializing in human movement.
 
   Analyze the provided accelerometer and gyroscope data to identify walking patterns.
-  Provide a description of the walking pattern and a confidence score (0-1) indicating the certainty of the identified pattern.
+  Provide a concise, plausible description of the walking pattern and a confidence score (0-1) indicating the certainty of the identified pattern.
 
   Accelerometer Data: {{{accelerometerData}}}
   Gyroscope Data: {{{gyroscopeData}}}
+
+  Based on the input strings, which describe a user's walking phase (e.g., "enrollment" or "auth"), generate a brief, descriptive analysis of the walking pattern.
+  Example walking pattern: "Smooth, rhythmic steps with moderate pace and minimal lateral sway."
+
+  Format your output as a valid JSON object.
   `,
 });
 

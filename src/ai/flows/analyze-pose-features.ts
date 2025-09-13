@@ -30,12 +30,18 @@ const prompt = ai.definePrompt({
   name: 'analyzePoseFeaturesPrompt',
   input: {schema: AnalyzePoseFeaturesInputSchema},
   output: {schema: AnalyzePoseFeaturesOutputSchema},
-  prompt: `You are an expert in analyzing human gait from pose sequences.
+  prompt: `You are an expert in analyzing human gait from pose sequences captured by a surveillance camera.
 
-  Analyze the provided pose sequence and provide an interpretation of the gait characteristics and a confidence score.
+  Analyze the provided pose sequence data and provide a detailed interpretation of the gait characteristics, along with a confidence score.
+  The pose sequence represents the user's walking pattern.
 
-  Pose Sequence: {{{poseSequence}}}
-  \n  Format your response as a valid JSON object conforming to the schema specified. Focus on extracting meaningful features such as stride length, balance, and any irregularities.
+  Pose Sequence Data: {{{poseSequence}}}
+
+  Based on the input string, which represents a user's walking style, generate a plausible, brief analysis. For example, if the input mentions "enrollment", you might describe a baseline pattern. If it mentions "auth", you might compare it to a baseline.
+
+  Example interpretation: "Symmetrical gait with consistent stride length and normal arm swing. Pelvic tilt is within expected range."
+
+  Format your response as a valid JSON object conforming to the schema. Your analysis should focus on extracting meaningful features such as stride length, balance, symmetry, and any irregularities.
 `,
 });
 
