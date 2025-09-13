@@ -12,12 +12,12 @@ import { recordGaitData } from "@/ai/flows/record-gait-data";
 
 type FusionStrategy = "feature-level" | "decision-level";
 
-// Simulate a delay to make the loading state visible
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 // Step 1: Record Sensor Data (for both enrollment and auth)
 export async function recordSensorPattern(phase: 'enrollment' | 'auth'): Promise<{ sensorConfidence: number }> {
   try {
+    // Simulate a delay to make the loading state visible
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
     const mockSensorData = {
       accelerometerData: `Series of accelerometer readings from ${phase === 'enrollment' ? '15' : '10'} steps (${phase})`,
       gyroscopeData: `Series of gyroscope readings from ${phase === 'enrollment' ? '15' : '10'} steps (${phase})`,
@@ -37,7 +37,8 @@ export async function recordSensorPattern(phase: 'enrollment' | 'auth'): Promise
 // Step 2: Analyze Pose Data from video (for both enrollment and auth)
 export async function analyzeVideoPattern(videoDataUri: string, phase: 'enrollment' | 'auth'): Promise<{ poseConfidence: number }> {
     try {
-        await wait(2000);
+        // Simulate a delay for video analysis
+        await new Promise(resolve => setTimeout(resolve, 2000));
 
         const poseData = {
           poseSequence: `Video data received for ${phase} analysis.`, // Simplified for simulation
@@ -103,3 +104,5 @@ export async function saveGaitData(personName: string, sensorConfidence: number,
         throw new Error("Failed to save gait data.");
     }
 }
+
+    
