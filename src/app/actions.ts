@@ -8,6 +8,7 @@ import {
 } from "@/ai/flows/determine-authentication-decision";
 import { processSensorData } from "@/ai/flows/process-sensor-data";
 import { analyzePoseFeatures } from "@/ai/flows/analyze-pose-features";
+import { recordGaitData } from "@/ai/flows/record-gait-data";
 
 type FusionStrategy = "feature-level" | "decision-level";
 
@@ -17,8 +18,6 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 // Step 1: Record Sensor Data (for both enrollment and auth)
 export async function recordSensorPattern(phase: 'enrollment' | 'auth'): Promise<{ sensorConfidence: number }> {
   try {
-    await wait(2000); // Simulate recording time
-
     const mockSensorData = {
       accelerometerData: `Series of accelerometer readings from ${phase === 'enrollment' ? '15' : '10'} steps (${phase})`,
       gyroscopeData: `Series of gyroscope readings from ${phase === 'enrollment' ? '15' : '10'} steps (${phase})`,
@@ -93,4 +92,14 @@ export async function runGaitAuthentication(
       reason: "An unexpected error occurred during authentication.",
     };
   }
+}
+
+export async function saveGaitData(personName: string, sensorConfidence: number, poseConfidence: number): Promise<{ status: string }> {
+    try {
+        const result = await recordGaitData({ personName, sensorConfidence, poseConfidence });
+        return result;
+    } catch(error) {
+        console.error("Error saving gait data:", error);
+        throw new Error("Failed to save gait data.");
+    }
 }
