@@ -1,1 +1,7 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/determine-authentication-decision.ts';
+import '@/ai/flows/analyze-pose-features.ts';
+import '@/ai/flows/process-sensor-data.ts';
+import '@/ai/flows/fuse-multimodal-data.ts';
