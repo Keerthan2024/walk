@@ -24,8 +24,10 @@ export default function LoginPage() {
   
   const [signInEmail, setSignInEmail] = useState('');
   const [signInPassword, setSignInPassword] = useState('');
+  const [signUpUsername, setSignUpUsername] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
+  const [signUpConfirmPassword, setSignUpConfirmPassword] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
 
 
@@ -44,8 +46,16 @@ export default function LoginPage() {
 
   const handleEmailSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (signUpPassword !== signUpConfirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'Passwords do not match',
+        description: 'Please make sure your passwords match.',
+      });
+      return;
+    }
     setIsProcessing(true);
-    await signUpWithEmail(signUpEmail, signUpPassword);
+    await signUpWithEmail(signUpEmail, signUpPassword, signUpUsername);
     setIsProcessing(false);
   }
 
@@ -100,6 +110,10 @@ export default function LoginPage() {
                 <TabsContent value="sign-up">
                   <form onSubmit={handleEmailSignUp}>
                     <div className="p-6 flex flex-col items-center gap-4 text-left">
+                       <div className="w-full space-y-2">
+                        <Label htmlFor="signup-username">Username</Label>
+                        <Input id="signup-username" type="text" placeholder="Your Name" value={signUpUsername} onChange={e => setSignUpUsername(e.target.value)} required disabled={isProcessing}/>
+                      </div>
                       <div className="w-full space-y-2">
                         <Label htmlFor="signup-email">Email</Label>
                         <Input id="signup-email" type="email" placeholder="you@example.com" value={signUpEmail} onChange={e => setSignUpEmail(e.target.value)} required disabled={isProcessing}/>
@@ -107,6 +121,10 @@ export default function LoginPage() {
                       <div className="w-full space-y-2">
                         <Label htmlFor="signup-password">Password</Label>
                         <Input id="signup-password" type="password" placeholder="••••••••" value={signUpPassword} onChange={e => setSignUpPassword(e.target.value)} required disabled={isProcessing}/>
+                      </div>
+                       <div className="w-full space-y-2">
+                        <Label htmlFor="signup-confirm-password">Confirm Password</Label>
+                        <Input id="signup-confirm-password" type="password" placeholder="••••••••" value={signUpConfirmPassword} onChange={e => setSignUpConfirmPassword(e.target.value)} required disabled={isProcessing}/>
                       </div>
                       <Button type="submit" className="w-full" disabled={isProcessing}>
                         <UserPlus /> {isProcessing ? 'Creating Account...' : 'Create Account'}

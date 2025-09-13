@@ -6,6 +6,7 @@ import {
   signOut as firebaseSignOut,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  updateProfile,
   type User,
 } from 'firebase/auth';
 import { app } from './config';
@@ -25,8 +26,12 @@ export const onAuthStateChange = (callback: (user: User | null) => void) => {
   return onAuthStateChanged(auth, callback);
 };
 
-export const signUpWithEmail = (email: string, password: string) => {
-  return createUserWithEmailAndPassword(auth, email, password);
+export const signUpWithEmail = async (email: string, password: string, displayName: string) => {
+  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  if (auth.currentUser) {
+    await updateProfile(auth.currentUser, { displayName });
+  }
+  return userCredential;
 }
 
 export const signInWithEmail = (email: string, password: string) => {
