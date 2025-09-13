@@ -8,9 +8,10 @@ import { GlassyCard } from "@/components/ui/glassy-card";
 import { GlowingButton } from "@/components/ui/glowing-button";
 import { PoseSkeleton } from "@/components/ui/pose-skeleton";
 import { SensorChart } from "@/components/ui/sensor-chart";
-import { Fingerprint, Footprints, BarChart } from "lucide-react";
+import { Fingerprint, Footprints, BarChart, LogIn, LogOut } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/contexts/auth-context";
 
 type FusionStrategy = "feature-level" | "decision-level";
 
@@ -21,6 +22,7 @@ export function GaitGuardDashboard() {
   const [fusionStrategy, setFusionStrategy] =
     useState<FusionStrategy>("decision-level");
   const [analysisStarted, setAnalysisStarted] = useState(false);
+  const { user, signInWithGoogle, signOut } = useAuth();
 
   const handleStartAnalysis = async () => {
     setIsLoading(true);
@@ -42,6 +44,25 @@ export function GaitGuardDashboard() {
     }
   };
 
+  if (!user) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh]">
+        <GlassyCard>
+          <div className="p-8 flex flex-col items-center gap-6">
+            <h2 className="text-2xl font-headline text-center">Welcome to GaitGuard</h2>
+            <p className="text-muted-foreground text-center max-w-sm">
+              Please sign in to access the continuous authentication dashboard.
+            </p>
+            <GlowingButton onClick={signInWithGoogle}>
+              <LogIn />
+              Sign In with Google
+            </GlowingButton>
+          </div>
+        </GlassyCard>
+      </div>
+    );
+  }
+
   return (
     <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-1 flex flex-col gap-6">
@@ -62,9 +83,15 @@ export function GaitGuardDashboard() {
         
         <GlassyCard>
           <div className="p-6">
-             <div className="flex items-center gap-3 mb-4">
-                <Footprints className="h-6 w-6 text-primary" />
-                <h2 className="font-headline text-2xl font-bold">Pose Analysis</h2>
+             <div className="flex items-center justify-between gap-3 mb-4">
+                <div className="flex items-center gap-3">
+                  <Footprints className="h-6 w-6 text-primary" />
+                  <h2 className="font-headline text-2xl font-bold">Pose Analysis</h2>
+                </div>
+                <GlowingButton onClick={signOut} className="w-auto h-auto px-4 py-2 text-sm">
+                  <LogOut className="h-4 w-4" />
+                  Sign Out
+                </GlowingButton>
              </div>
              <div className="flex justify-center items-center h-48">
                 <PoseSkeleton isWalking={analysisStarted && isLoading} />
