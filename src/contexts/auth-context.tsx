@@ -69,10 +69,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
     } catch (error: any) {
       console.error("Error signing up: ", error);
+      let description = "Could not create your account. Please try again.";
+      if (error.code === 'auth/email-already-in-use') {
+        description = "This email is already registered. Please sign in or use a different email.";
+      }
       toast({
         variant: "destructive",
         title: "Registration Failed",
-        description: error.message || "Could not create your account. Please try again.",
+        description: description,
       });
     }
   }
