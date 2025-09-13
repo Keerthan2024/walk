@@ -17,6 +17,7 @@ const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 
 export const isMobileDevice = () => {
+    if (typeof window === 'undefined') return false;
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 }
 
@@ -50,3 +51,5 @@ export const signUpWithEmail = async (email: string, password: string, displayNa
 export const signInWithEmail = (email: string, password: string) => {
   return signInWithEmailAndPassword(auth, email, password);
 }
+
+export { GoogleAuthProvider };

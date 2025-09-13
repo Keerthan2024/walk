@@ -1,8 +1,9 @@
+
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { onAuthStateChange, signInWithGoogle as firebaseSignIn, signOut as firebaseSignOut, signUpWithEmail as firebaseSignUp, signInWithEmail as firebaseSignInWithEmail, getGoogleRedirectResult, isMobileDevice } from '@/lib/firebase/auth';
+import { onAuthStateChange, signInWithGoogle as firebaseSignIn, signOut as firebaseSignOut, signUpWithEmail as firebaseSignUp, signInWithEmail as firebaseSignInWithEmail, getGoogleRedirectResult, isMobileDevice, GoogleAuthProvider } from '@/lib/firebase/auth';
 import { useToast } from "@/hooks/use-toast";
 
 interface AuthContextType {
@@ -33,7 +34,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             if (result) {
                 // This gives you a Google Access Token. You can use it to access the Google API.
                 const credential = GoogleAuthProvider.credentialFromResult(result);
-                const token = credential?.accessToken;
                 // The signed-in user info.
                 const user = result.user;
                 setUser(user);
@@ -116,10 +116,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
     } catch (error: any) {
       console.error("Error signing in: ", error);
+      let description = "Could not sign you in. Please try again.";
+      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+          description = "Invalid email or password. Please check your credentials and try again.";
+      }
       toast({
         variant: "destructive",
         title: "Sign-in Failed",
-        description: "Could not sign you in. Please check your credentials.",
+        description: description,
       });
     }
   }
