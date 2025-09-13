@@ -3,7 +3,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { AuthProvider, useAuth } from '@/contexts/auth-context';
+import { useAuth } from '@/contexts/auth-context';
 import { GaitGuardDashboard } from '@/components/gait-guard-dashboard';
 import { Header } from '@/components/header';
 import { BackgroundAnimation } from '@/components/ui/background-animation';
@@ -45,8 +45,6 @@ function AuthenticatedPage() {
 
 export default function Home() {
   return (
-    <AuthProvider>
-        <AuthenticatedPage />
-    </AuthProvider>
+      <AuthenticatedPage />
   );
 }
