@@ -6,15 +6,16 @@ interface AuthStatusProps {
   isLoading: boolean;
   authResult: DetermineAuthenticationDecisionOutput | null;
   phase: "enrollment" | "authentication";
-  step: "idle" | "recordSensor" | "uploadVideo" | "authenticating" | "done";
+  step: "idle" | "capturingSensor" | "recordSensor" | "uploadVideo" | "authenticating" | "done";
 }
 
 export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusProps) {
   if (isLoading) {
     let text = "Processing...";
-    if (step === 'recordSensor') text = "Recording...";
-    if (step === 'uploadVideo') text = "Analyzing...";
+    if (step === 'recordSensor') text = "Analyzing Sensors...";
+    if (step === 'uploadVideo') text = "Analyzing Video...";
     if (step === 'authenticating') text = "Authenticating...";
+    if (step === 'done' && phase === 'enrollment') text = "Saving...";
 
     return (
       <div className="flex flex-col items-center gap-4">
@@ -58,22 +59,24 @@ export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusPro
 
   if (phase === 'enrollment') {
       if (step === 'idle') { Icon = UserPlus; text = "Ready to Enroll"; }
-      if (step === 'recordSensor') { Icon = Footprints; text = "Walk to Enroll"; }
+      if (step === 'capturingSensor' || step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
       if (step === 'uploadVideo') { Icon = Video; text = "Upload Video"; }
       if (step === 'done') { Icon = CheckCircle2; text = "Enrolled!"; }
   } else { // Authentication
       if (step === 'idle') { Icon = ShieldQuestion; text = "Ready to Authenticate"; }
-      if (step === 'recordSensor') { Icon = Footprints; text = "Walk to Authenticate"; }
+      if (step === 'capturingSensor' || step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
       if (step === 'uploadVideo') { Icon = Video; text = "Upload Video"; }
       if (step === 'authenticating') { Icon = Loader; text = "Authenticating..."; }
       if (step === 'done' && !authResult) { Icon = ShieldQuestion; text = "Ready"; }
   }
 
+  const isSpinning = step === 'authenticating' || (step ==='capturingSensor');
+
   return (
     <div className="flex flex-col items-center gap-4 text-center">
        <div className="relative w-24 h-24">
-          <div className="w-24 h-24 rounded-full border-2 border-dashed border-muted-foreground flex items-center justify-center">
-              <Icon className={`h-12 w-12 text-muted-foreground ${step === 'authenticating' || isLoading ? 'animate-spin' : ''}`} />
+          <div className={`w-24 h-24 rounded-full border-2 border-dashed border-muted-foreground flex items-center justify-center ${isSpinning ? 'animate-spin' : ''}`}>
+              <Icon className={`h-12 w-12 text-muted-foreground`} />
           </div>
       </div>
       <span className="font-headline text-2xl text-muted-foreground">
@@ -82,3 +85,5 @@ export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusPro
     </div>
   );
 }
+
+    

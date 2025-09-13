@@ -249,16 +249,15 @@ export function GaitGuardDashboard() {
       let progress = 0;
       if (appPhase === 'enrollment') {
           if (currentStep === 'capturingSensor') progress = 10;
-          if (currentStep === 'recordSensor') progress = 25;
+          if (currentStep === 'recordSensor' || (currentStep === 'uploadVideo' && referenceData.sensorConfidence === null)) progress = 25;
           if (currentStep === 'uploadVideo' && referenceData.sensorConfidence !== null) progress = 50;
-          if (isLoading && currentStep === 'uploadVideo' && referenceData.sensorConfidence !== null) progress = 75;
+          if (isLoading && currentStep === 'uploadVideo' && referenceData.poseConfidence === null) progress = 75;
           if (currentStep === 'done') progress = 100;
-      }
-      if (appPhase === 'authentication') {
+      } else { // authentication
           if (currentStep === 'capturingSensor') progress = 10;
-          if (currentStep === 'recordSensor') progress = 25;
+          if (currentStep === 'recordSensor' || (currentStep === 'uploadVideo' && authData.sensorConfidence === null)) progress = 25;
           if (currentStep === 'uploadVideo' && authData.sensorConfidence !== null) progress = 50;
-          if (isLoading && currentStep === 'uploadVideo' && authData.sensorConfidence !== null) progress = 65;
+          if (isLoading && currentStep === 'uploadVideo' && authData.poseConfidence === null) progress = 65;
           if (currentStep === 'authenticating') progress = 85;
           if (currentStep === 'done' && authResult) progress = 100;
       }
@@ -267,28 +266,25 @@ export function GaitGuardDashboard() {
   
   const getStatusMessage = () => {
     if (appPhase === 'enrollment') {
-        if (currentStep === 'capturingSensor') return "Walk to capture data, then press 'Stop'.";
-        if (isLoading) {
-            if(currentStep === 'recordSensor') return "Processing your walk...";
-            if(currentStep === 'uploadVideo') return "Analyzing enrollment video...";
-        }
         if (currentStep === 'idle') return "Enter a name and click 'Start Recording'.";
+        if (currentStep === 'capturingSensor') return "Walk to capture data, then press 'Stop'.";
+        if (isLoading && currentStep === 'recordSensor') return "Processing your walk...";
         if (currentStep === 'recordSensor') return "Processing sensor data...";
         if (currentStep === 'uploadVideo') return "Sensor data recorded. Please upload a walking video.";
-        if (currentStep === 'done') return `Enrolling ${personName}...`;
+        if (isLoading && currentStep === 'uploadVideo') return "Analyzing enrollment video...";
+        if (currentStep === 'done' && isLoading) return `Enrolling ${personName}...`;
+        if (currentStep === 'done' && !isLoading) return `Enrollment for ${personName} complete! Ready to authenticate.`;
     }
     if (appPhase === 'authentication') {
-        if(authResult) return authResult.reason;
-        if(currentStep === 'capturingSensor') return "Walk to capture data for authentication.";
-        if (isLoading) {
-            if(currentStep === 'recordSensor') return "Processing your walk for authentication...";
-            if(currentStep === 'uploadVideo') return "Analyzing authentication video...";
-            if(currentStep === 'authenticating') return "Comparing patterns and running AI analysis...";
-        }
-        if(currentStep === 'done' && !authResult) return "Authentication process complete. Ready to start over.";
-        if(currentStep === 'idle') return "Click 'Start Recording' to begin authentication.";
-        if(currentStep === 'recordSensor') return "Processing sensor data...";
-        if(currentStep === 'uploadVideo') return "Sensor data recorded. Please upload a walking video to authenticate.";
+        if (authResult) return authResult.reason;
+        if (currentStep === 'idle') return "Click 'Start Recording' to begin authentication.";
+        if (currentStep === 'capturingSensor') return "Walk to capture data for authentication.";
+        if (isLoading && currentStep === 'recordSensor') return "Processing your walk for authentication...";
+        if (currentStep === 'recordSensor') return "Processing sensor data...";
+        if (currentStep === 'uploadVideo') return "Sensor data recorded. Please upload a walking video to authenticate.";
+        if (isLoading && currentStep === 'uploadVideo') return "Analyzing authentication video...";
+        if (isLoading && currentStep === 'authenticating') return "Comparing patterns and running AI analysis...";
+        if (currentStep === 'done' && !authResult) return "Authentication process complete. Ready to start over.";
         return "Ready to authenticate."
     }
     return "Welcome to GaitGuard.";
@@ -306,7 +302,7 @@ export function GaitGuardDashboard() {
             </h2>
             <div className="flex-grow flex items-center justify-center my-4">
               <AuthStatus
-                isLoading={isLoading || isAnimatingSensors}
+                isLoading={isLoading}
                 authResult={authResult}
                 phase={appPhase}
                 step={currentStep}
@@ -413,6 +409,10 @@ export function GaitGuardDashboard() {
                           <GlowingButton onClick={handleStopSensorCapture} disabled={isLoading}>
                             <Square /> Stop Recording
                           </GlowingButton>
+                        ) : currentStep === 'done' ? (
+                          <GlowingButton onClick={startNewAuthentication} disabled={isControlButtonDisabled}>
+                            <Fingerprint /> Start Authentication
+                          </GlowingButton>
                         ) : (
                           <GlowingButton onClick={handleStartSensorCapture} disabled={isControlButtonDisabled || currentStep !== 'idle'}>
                             <Play /> Start Recording
@@ -445,3 +445,5 @@ export function GaitGuardDashboard() {
     </div>
   );
 }
+
+    
