@@ -116,7 +116,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
     } catch (error: any) {
       console.error("Error signing in: ", error);
-      let description = "Could not sign you in. Please try again.";
+      let description = "An unexpected error occurred. Please try again.";
       if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
           description = "Invalid email or password. Please check your credentials and try again.";
       }
