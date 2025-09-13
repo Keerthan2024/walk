@@ -1,3 +1,4 @@
+
 "use server";
 
 import {
@@ -10,7 +11,12 @@ import { analyzePoseFeatures } from "@/ai/flows/analyze-pose-features";
 
 type RunGaitAnalysisInput = {
   fusionStrategy: "feature-level" | "decision-level";
+  videoDataUri: string;
 };
+
+type RecordGaitDataInput = {
+    videoDataUri: string;
+}
 
 type RecordGaitDataOutput = {
   sensorConfidence: number;
@@ -20,7 +26,7 @@ type RecordGaitDataOutput = {
 // Simulate a delay to make the loading state visible
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function recordGaitData(): Promise<RecordGaitDataOutput> {
+export async function recordGaitData(input: RecordGaitDataInput): Promise<RecordGaitDataOutput> {
   try {
     await wait(3000); // Simulate recording time for 15 steps
 
@@ -30,12 +36,12 @@ export async function recordGaitData(): Promise<RecordGaitDataOutput> {
     };
 
     const mockPoseData = {
-      poseSequence: "Sequence of detected body joint coordinates over 15 steps",
+      poseSequence: "Sequence of detected body joint coordinates over 15 steps from video",
     };
 
     const [sensorResult, poseResult] = await Promise.all([
       processSensorData(mockSensorData),
-      analyzePoseFeatures(mockPoseData),
+      analyzePoseFeatures({ ...mockPoseData, poseSequence: input.videoDataUri }),
     ]);
     
     // In a real scenario, we'd store the detailed features.
@@ -64,7 +70,7 @@ export async function runGaitAuthentication(
     };
 
     const mockAuthPoseData = {
-      poseSequence: "Sequence of detected body joint coordinates over 10 steps (auth)",
+      poseSequence: "Sequence of detected body joint coordinates over 10 steps (auth) from video",
     };
 
     // In a real app, the AI flow would do a more complex comparison.
@@ -72,7 +78,7 @@ export async function runGaitAuthentication(
     // To make it more "real", we'll slightly alter the confidence from the reference.
     const [sensorResult, poseResult] = await Promise.all([
       processSensorData(mockAuthSensorData),
-      analyzePoseFeatures(mockAuthPoseData),
+      analyzePoseFeatures({ ...mockAuthPoseData, poseSequence: input.videoDataUri }),
     ]);
     
     // Simulate comparing the new data with the reference data.

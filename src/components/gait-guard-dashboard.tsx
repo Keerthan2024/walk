@@ -79,8 +79,7 @@ export function GaitGuardDashboard() {
     });
 
     try {
-      // We pass the uploaded video data URI to the action
-      const result = await recordGaitData(/* Pass video data if needed */);
+      const result = await recordGaitData({ videoDataUri: uploadedVideo });
       setReferenceData(result);
       setRecordingState("done");
       setAppPhase("authentication");
@@ -131,7 +130,7 @@ export function GaitGuardDashboard() {
     });
 
     try {
-      const result = await runGaitAuthentication({ fusionStrategy }, referenceData);
+      const result = await runGaitAuthentication({ fusionStrategy, videoDataUri: uploadedVideo }, referenceData);
       setAuthResult(result);
       setUploadedVideo(null); // Clear video after authentication attempt
     } catch (e) {
