@@ -8,7 +8,7 @@ import { AuthStatus } from "@/components/ui/auth-status";
 import { GlassyCard } from "@/components/ui/glassy-card";
 import { GlowingButton } from "@/components/ui/glowing-button";
 import { SensorChart } from "@/components/ui/sensor-chart";
-import { Fingerprint, Footprints, BarChart, LogOut, Upload, Play, Video, Redo, Square, Save } from "lucide-react";
+import { Fingerprint, Footprints, BarChart, LogOut, Upload, Play, Video, Redo, Square, Save, UserPlus } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/contexts/auth-context";
@@ -54,10 +54,9 @@ export function GaitGuardDashboard() {
   }, [uploadedVideo, currentStep]);
 
   useEffect(() => {
-    // When both parts of enrollment are complete, move to authentication phase
+    // When both parts of enrollment are complete, move to the 'done' step
     if (appPhase === 'enrollment' && referenceData.sensorConfidence !== null && referenceData.poseConfidence !== null) {
       setCurrentStep('done');
-
       handleSaveGaitData();
     }
   }, [referenceData]);
@@ -67,7 +66,7 @@ export function GaitGuardDashboard() {
     if (appPhase === 'authentication' && authData.sensorConfidence !== null && authData.poseConfidence !== null && referenceData.sensorConfidence !== null && referenceData.poseConfidence !== null) {
       handleFinalAuthentication();
     }
-  }, [authData, appPhase, referenceData]);
+  }, [authData]);
 
   const handleStartSensorCapture = () => {
     if (appPhase === 'enrollment' && !personName) {
@@ -82,7 +81,7 @@ export function GaitGuardDashboard() {
     setIsAnimatingSensors(true);
     toast({
       title: "Walk to Capture Data",
-      description: "Please walk to capture sensor and video data. Click 'Stop Recording' when finished.",
+      description: "Please walk to capture sensor data, then click 'Stop Recording'.",
     });
   };
 
@@ -107,6 +106,7 @@ export function GaitGuardDashboard() {
       toast({
         title: "Sensor Recording Complete!",
         description: "Next, please upload the video of your walk.",
+        variant: "default"
       });
     } catch (e) {
       console.error(e);
@@ -176,13 +176,6 @@ export function GaitGuardDashboard() {
         title: "Enrollment Complete!",
         description: result.status,
       });
-      // Delay transition to next phase to allow user to see "Enrolled!" status
-      setTimeout(() => {
-        setAppPhase('authentication');
-        setCurrentStep('idle');
-        setUploadedVideo(null); // Clear video for the next phase
-      }, 2000);
-
     } catch (e) {
         console.error(e);
         toast({
@@ -239,10 +232,15 @@ export function GaitGuardDashboard() {
   }
   
   const startNewAuthentication = () => {
+      setAppPhase('authentication');
       setAuthData({ sensorConfidence: null, poseConfidence: null });
       setAuthResult(null);
       setCurrentStep('idle');
       setUploadedVideo(null);
+      toast({
+          title: `Begin Authentication`,
+          description: "Please walk to provide sensor and video data for authentication.",
+      });
   }
 
   const getProgress = () => {
@@ -266,31 +264,86 @@ export function GaitGuardDashboard() {
   
   const getStatusMessage = () => {
     if (appPhase === 'enrollment') {
-        if (currentStep === 'idle') return "Enter a name and click 'Start Recording'.";
+        if (currentStep === 'idle') return "Enter name and click 'Start Recording'.";
         if (currentStep === 'capturingSensor') return "Walk to capture data, then press 'Stop'.";
-        if (isLoading && currentStep === 'recordSensor') return "Processing your walk...";
-        if (currentStep === 'recordSensor') return "Processing sensor data...";
+        if (isLoading && currentStep === 'recordSensor') return "Analyzing sensor data...";
+        if (currentStep === 'uploadVideo' && referenceData.sensorConfidence === null) return "Processing sensor data...";
         if (currentStep === 'uploadVideo') return "Sensor data recorded. Please upload a walking video.";
         if (isLoading && currentStep === 'uploadVideo') return "Analyzing enrollment video...";
         if (currentStep === 'done' && isLoading) return `Enrolling ${personName}...`;
-        if (currentStep === 'done' && !isLoading) return `Enrollment for ${personName} complete! Ready to authenticate.`;
+        if (currentStep === 'done' && !isLoading) return `Enrollment for ${personName} complete!`;
     }
     if (appPhase === 'authentication') {
         if (authResult) return authResult.reason;
-        if (currentStep === 'idle') return "Click 'Start Recording' to begin authentication.";
-        if (currentStep === 'capturingSensor') return "Walk to capture data for authentication.";
-        if (isLoading && currentStep === 'recordSensor') return "Processing your walk for authentication...";
-        if (currentStep === 'recordSensor') return "Processing sensor data...";
-        if (currentStep === 'uploadVideo') return "Sensor data recorded. Please upload a walking video to authenticate.";
+        if (currentStep === 'idle') return "Click 'Start Authentication' to begin.";
+        if (currentStep === 'capturingSensor') return "Walk to capture authentication data.";
+        if (isLoading && currentStep === 'recordSensor') return "Analyzing sensor data...";
+        if (currentStep === 'uploadVideo' && authData.sensorConfidence === null) return "Processing sensor data...";
+        if (currentStep === 'uploadVideo') return "Sensor data recorded. Upload a video to authenticate.";
         if (isLoading && currentStep === 'uploadVideo') return "Analyzing authentication video...";
         if (isLoading && currentStep === 'authenticating') return "Comparing patterns and running AI analysis...";
-        if (currentStep === 'done' && !authResult) return "Authentication process complete. Ready to start over.";
+        if (currentStep === 'done' && !authResult) return "Ready for a new authentication attempt.";
         return "Ready to authenticate."
     }
     return "Welcome to GaitGuard.";
   }
 
   const isControlButtonDisabled = isLoading || (appPhase === 'authentication' && referenceData.poseConfidence === null);
+
+  const renderMainButton = () => {
+    // Enrollment Phase
+    if (appPhase === 'enrollment') {
+      if (currentStep === 'idle') {
+        return (
+          <GlowingButton onClick={handleStartSensorCapture} disabled={isControlButtonDisabled || !personName}>
+            <Play /> Start Recording
+          </GlowingButton>
+        )
+      }
+      if (currentStep === 'capturingSensor') {
+        return (
+          <GlowingButton onClick={handleStopSensorCapture} disabled={isLoading}>
+            <Square /> Stop Recording
+          </GlowingButton>
+        )
+      }
+      if (currentStep === 'done') {
+        return (
+          <GlowingButton onClick={startNewAuthentication} disabled={isLoading}>
+            <Fingerprint /> Proceed to Authentication
+          </GlowingButton>
+        )
+      }
+      return null; // No button during processing steps
+    }
+
+    // Authentication Phase
+    if (appPhase === 'authentication') {
+      if (currentStep === 'idle') {
+          return (
+            <GlowingButton onClick={handleStartSensorCapture} disabled={isControlButtonDisabled}>
+              <Fingerprint /> Start Authentication
+            </GlowingButton>
+          )
+      }
+      if (currentStep === 'capturingSensor') {
+        return (
+          <GlowingButton onClick={handleStopSensorCapture} disabled={isLoading}>
+            <Square /> Stop Recording
+          </GlowingButton>
+        )
+      }
+      if (currentStep === 'done' && authResult) {
+        return (
+          <GlowingButton onClick={startNewAuthentication} disabled={isLoading}>
+            <Fingerprint /> Authenticate Again
+          </GlowingButton>
+        )
+      }
+      return null; // No button during processing steps
+    }
+  }
+
 
   return (
     <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -310,7 +363,7 @@ export function GaitGuardDashboard() {
             </div>
              <div className="w-full px-4">
                 <Progress value={getProgress()} className="h-2 mb-2" />
-                <p className="text-sm text-muted-foreground min-h-[40px] flex items-center justify-center">
+                <p className="text-sm text-muted-foreground min-h-[40px] flex items-center justify-center text-center">
                   {getStatusMessage()}
                 </p>
              </div>
@@ -325,7 +378,7 @@ export function GaitGuardDashboard() {
                   <h2 className="font-headline text-2xl font-bold">Pose Analysis</h2>
                 </div>
                 <Button onClick={signOut} variant="outline" size="sm" className="bg-transparent">
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-4 w-4 mr-2" />
                   Sign Out
                 </Button>
              </div>
@@ -402,41 +455,8 @@ export function GaitGuardDashboard() {
                     <p className="text-xs text-muted-foreground mt-2">Choose how AI combines data sources.</p>
                 </div>
                 
-                <div className="w-full md:w-auto flex items-center gap-4">
-                    {appPhase === 'enrollment' ? (
-                      <>
-                        {currentStep === 'capturingSensor' ? (
-                          <GlowingButton onClick={handleStopSensorCapture} disabled={isLoading}>
-                            <Square /> Stop Recording
-                          </GlowingButton>
-                        ) : currentStep === 'done' ? (
-                          <GlowingButton onClick={startNewAuthentication} disabled={isControlButtonDisabled}>
-                            <Fingerprint /> Start Authentication
-                          </GlowingButton>
-                        ) : (
-                          <GlowingButton onClick={handleStartSensorCapture} disabled={isControlButtonDisabled || currentStep !== 'idle'}>
-                            <Play /> Start Recording
-                          </GlowingButton>
-                        )}
-                      </>
-                    ) : (
-                        currentStep === 'done' && authResult ?
-                        <GlowingButton onClick={startNewAuthentication} disabled={isControlButtonDisabled}>
-                            <Fingerprint /> Authenticate Again
-                        </GlowingButton>
-                        :
-                        <>
-                          {currentStep === 'capturingSensor' ? (
-                            <GlowingButton onClick={handleStopSensorCapture} disabled={isLoading}>
-                              <Square /> Stop Recording
-                            </GlowingButton>
-                          ) : (
-                            <GlowingButton onClick={handleStartSensorCapture} disabled={isControlButtonDisabled || (currentStep !== 'idle' && currentStep !== 'done')}>
-                              <Fingerprint /> Start Authentication
-                            </GlowingButton>
-                          )}
-                        </>
-                    )}
+                <div className="w-full md:w-auto flex items-center justify-center">
+                  {renderMainButton()}
                 </div>
             </div>
           </div>

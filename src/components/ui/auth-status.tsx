@@ -13,9 +13,10 @@ export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusPro
   if (isLoading) {
     let text = "Processing...";
     if (step === 'recordSensor') text = "Analyzing Sensors...";
-    if (step === 'uploadVideo') text = "Analyzing Video...";
+    if (step === 'uploadVideo' && phase === 'enrollment') text = "Analyzing Video...";
+    if (step === 'uploadVideo' && phase === 'authentication') text = "Analyzing Video...";
     if (step === 'authenticating') text = "Authenticating...";
-    if (step === 'done' && phase === 'enrollment') text = "Saving...";
+    if (step === 'done' && phase === 'enrollment') text = "Saving Pattern...";
 
     return (
       <div className="flex flex-col items-center gap-4">
@@ -54,23 +55,25 @@ export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusPro
   }
 
   // Status for various steps
-  let Icon = UserCheck;
-  let text = "Ready";
+  let Icon = UserPlus;
+  let text = "Ready to Enroll";
+  let isSpinning = false;
 
   if (phase === 'enrollment') {
       if (step === 'idle') { Icon = UserPlus; text = "Ready to Enroll"; }
-      if (step === 'capturingSensor' || step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
-      if (step === 'uploadVideo') { Icon = Video; text = "Upload Video"; }
+      if (step === 'capturingSensor') { Icon = Footprints; text = "Recording..."; isSpinning = true; }
+      if (step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
+      if (step === 'uploadVideo') { Icon = Video; text = "Awaiting Video"; }
       if (step === 'done') { Icon = CheckCircle2; text = "Enrolled!"; }
   } else { // Authentication
       if (step === 'idle') { Icon = ShieldQuestion; text = "Ready to Authenticate"; }
-      if (step === 'capturingSensor' || step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
-      if (step === 'uploadVideo') { Icon = Video; text = "Upload Video"; }
-      if (step === 'authenticating') { Icon = Loader; text = "Authenticating..."; }
-      if (step === 'done' && !authResult) { Icon = ShieldQuestion; text = "Ready"; }
+      if (step === 'capturingSensor') { Icon = Footprints; text = "Recording..."; isSpinning = true; }
+      if (step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
+      if (step === 'uploadVideo') { Icon = Video; text = "Awaiting Video"; }
+      if (step === 'authenticating') { Icon = Loader; text = "Authenticating..."; isSpinning = true; }
+      if (step === 'done' && !authResult) { Icon = CheckCircle2; text = "Ready"; }
   }
 
-  const isSpinning = step === 'authenticating' || (step ==='capturingSensor');
 
   return (
     <div className="flex flex-col items-center gap-4 text-center">
