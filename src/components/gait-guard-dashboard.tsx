@@ -8,18 +8,17 @@ import { AuthStatus } from "@/components/ui/auth-status";
 import { GlassyCard } from "@/components/ui/glassy-card";
 import { GlowingButton } from "@/components/ui/glowing-button";
 import { SensorChart } from "@/components/ui/sensor-chart";
-import { Fingerprint, Footprints, BarChart, Redo, Square, Save, Camera, CameraOff } from "lucide-react";
+import { Fingerprint, Footprints, BarChart, Redo, Square, Upload, Video } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "./ui/button";
 import { Progress } from "./ui/progress";
 import { Input } from "./ui/input";
-import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 
 type FusionStrategy = "feature-level" | "decision-level";
 type AppPhase = "enrollment" | "authentication";
-type Step = "idle" | "capturingSensor" | "recordSensor" | "captureVideo" | "analyzingVideo" | "authenticating" | "done";
+type Step = "idle" | "capturingSensor" | "recordSensor" | "uploadVideo" | "analyzingVideo" | "authenticating" | "done";
 
 type GaitData = {
     sensorConfidence: number | null;
@@ -33,7 +32,6 @@ export function GaitGuardDashboard() {
   
   const { toast } = useToast();
   
-  const videoRef = useRef<HTMLVideoElement>(null);
   const [personName, setPersonName] = useState("");
 
   const [appPhase, setAppPhase] = useState<AppPhase>("enrollment");
@@ -43,49 +41,6 @@ export function GaitGuardDashboard() {
   const [authData, setAuthData] = useState<GaitData>({ sensorConfidence: null, poseConfidence: null });
   
   const [isAnimatingSensors, setIsAnimatingSensors] = useState(false);
-  const [isCapturingVideo, setIsCapturingVideo] = useState(false);
-
-  const [hasCameraPermission, setHasCameraPermission] = useState(false);
-
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast({
-          variant: 'destructive',
-          title: 'Camera Not Supported',
-          description: 'Your browser does not support camera access.',
-        });
-        setHasCameraPermission(false);
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        setHasCameraPermission(true);
-
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this app.',
-        });
-      }
-    };
-
-    getCameraPermission();
-    
-    // Cleanup function to stop the camera stream
-    return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-            const stream = videoRef.current.srcObject as MediaStream;
-            stream.getTracks().forEach(track => track.stop());
-        }
-    };
-  }, []);
 
   useEffect(() => {
     // When both parts of enrollment are complete, move to the 'done' step
@@ -136,10 +91,10 @@ export function GaitGuardDashboard() {
       } else {
         setAuthData(prev => ({ ...prev, sensorConfidence: result.sensorConfidence }));
       }
-      setCurrentStep('captureVideo');
+      setCurrentStep('uploadVideo');
       toast({
         title: "Sensor Recording Complete!",
-        description: "Next, please capture the video of your walk.",
+        description: "Next, please upload the video of your walk.",
         variant: "default"
       });
     } catch (e) {
@@ -155,21 +110,12 @@ export function GaitGuardDashboard() {
     }
   };
   
-  const handleStartVideoAnalysis = () => {
-      setIsCapturingVideo(true);
-      toast({
-        title: "Capturing Video...",
-        description: "Recording a short clip of your walk. Press 'Stop Capture' when done.",
-      });
-  }
-
-  const handleStopVideoAnalysis = async () => {
-      setIsCapturingVideo(false);
+  const handleVideoUpload = async () => {
       setCurrentStep('analyzingVideo');
       setIsLoading(true);
       toast({
         title: "Analyzing Video...",
-        description: "Extracting pose features from the captured video.",
+        description: "Extracting pose features from the uploaded video.",
       });
 
       // Simulate capturing video data as a data URI for the action
@@ -191,7 +137,7 @@ export function GaitGuardDashboard() {
             title: "Video Analysis Failed",
             description: "Could not analyze the video. Please try again.",
           });
-          setCurrentStep('captureVideo'); // Allow re-capture
+          setCurrentStep('uploadVideo'); // Allow re-upload
       } finally {
         setIsLoading(false);
       }
@@ -254,7 +200,6 @@ export function GaitGuardDashboard() {
     setAuthResult(null);
     setPersonName("");
     setIsAnimatingSensors(false);
-    setIsCapturingVideo(false);
     setIsLoading(false);
     toast({
         title: "Application Reset",
@@ -277,15 +222,15 @@ export function GaitGuardDashboard() {
       let progress = 0;
       if (appPhase === 'enrollment') {
           if (currentStep === 'capturingSensor') progress = 10;
-          if (currentStep === 'recordSensor' || (currentStep === 'captureVideo' && referenceData.sensorConfidence === null)) progress = 25;
-          if (currentStep === 'captureVideo' && referenceData.sensorConfidence !== null) progress = 50;
-          if (isCapturingVideo || currentStep === 'analyzingVideo') progress = 75;
+          if (currentStep === 'recordSensor' || (currentStep === 'uploadVideo' && referenceData.sensorConfidence === null)) progress = 25;
+          if (currentStep === 'uploadVideo' && referenceData.sensorConfidence !== null) progress = 50;
+          if (currentStep === 'analyzingVideo') progress = 75;
           if (currentStep === 'done') progress = 100;
       } else { // authentication
           if (currentStep === 'capturingSensor') progress = 10;
-          if (currentStep === 'recordSensor' || (currentStep === 'captureVideo' && authData.sensorConfidence === null)) progress = 25;
-          if (currentStep === 'captureVideo' && authData.sensorConfidence !== null) progress = 50;
-          if (isCapturingVideo || currentStep === 'analyzingVideo') progress = 65;
+          if (currentStep === 'recordSensor' || (currentStep === 'uploadVideo' && authData.sensorConfidence === null)) progress = 25;
+          if (currentStep === 'uploadVideo' && authData.sensorConfidence !== null) progress = 50;
+          if (currentStep === 'analyzingVideo') progress = 65;
           if (currentStep === 'authenticating') progress = 85;
           if (currentStep === 'done' && authResult) progress = 100;
       }
@@ -297,9 +242,8 @@ export function GaitGuardDashboard() {
         if (currentStep === 'idle') return "Enter name and click 'Start Recording'.";
         if (currentStep === 'capturingSensor') return "Walk to capture data, then press 'Stop'.";
         if (isLoading && currentStep === 'recordSensor') return "Analyzing sensor data...";
-        if (currentStep === 'captureVideo' && referenceData.sensorConfidence === null) return "Processing sensor data...";
-        if (currentStep === 'captureVideo') return "Sensor data recorded. Please capture a walking video.";
-        if (isCapturingVideo) return "Capturing video... press 'Stop Capture' when done.";
+        if (currentStep === 'uploadVideo' && referenceData.sensorConfidence === null) return "Processing sensor data...";
+        if (currentStep === 'uploadVideo') return "Sensor data recorded. Please upload a walking video.";
         if (isLoading && currentStep === 'analyzingVideo') return "Analyzing enrollment video...";
         if (currentStep === 'done' && isLoading) return `Enrolling ${personName}...`;
         if (currentStep === 'done' && !isLoading) return `Enrollment for ${personName} complete!`;
@@ -309,9 +253,8 @@ export function GaitGuardDashboard() {
         if (currentStep === 'idle') return "Click 'Start Authentication' to begin.";
         if (currentStep === 'capturingSensor') return "Walk to capture authentication data.";
         if (isLoading && currentStep === 'recordSensor') return "Analyzing sensor data...";
-        if (currentStep === 'captureVideo' && authData.sensorConfidence === null) return "Processing sensor data...";
-        if (currentStep === 'captureVideo') return "Sensor data recorded. Capture a video to authenticate.";
-        if (isCapturingVideo) return "Capturing video... press 'Stop Capture' when done.";
+        if (currentStep === 'uploadVideo' && authData.sensorConfidence === null) return "Processing sensor data...";
+        if (currentStep === 'uploadVideo') return "Sensor data recorded. Upload a video to authenticate.";
         if (isLoading && currentStep === 'analyzingVideo') return "Analyzing authentication video...";
         if (isLoading && currentStep === 'authenticating') return "Comparing patterns and running AI analysis...";
         if (currentStep === 'done' && !authResult) return "Ready for a new authentication attempt.";
@@ -406,53 +349,30 @@ export function GaitGuardDashboard() {
           <div className="p-6">
              <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3">
-                  <Footprints className="h-6 w-6 text-primary" />
+                  <Video className="h-6 w-6 text-primary" />
                   <h2 className="font-headline text-2xl font-bold">Pose Analysis</h2>
                 </div>
              </div>
              <div className="flex justify-center items-center h-48 bg-background/50 rounded-md overflow-hidden relative">
-                <video ref={videoRef} className={`w-full h-full object-cover ${hasCameraPermission ? '' : 'hidden'}`} autoPlay muted playsInline />
-                { !hasCameraPermission && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 text-center p-4">
-                        <CameraOff className="h-10 w-10 text-muted-foreground mb-2" />
-                        <p className="font-semibold text-muted-foreground">Camera Access Required</p>
-                        <p className="text-xs text-muted-foreground">Enable camera permissions to continue.</p>
-                    </div>
-                )}
-                { hasCameraPermission && isCapturingVideo && (
-                    <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
-                        <div className="w-8 h-8 rounded-full bg-red-500 animate-pulse"></div>
-                    </div>
-                )}
+                <div className="flex flex-col items-center text-muted-foreground">
+                    <Video className="w-16 h-16 mb-4" />
+                    <p className="font-semibold">Upload a video of your walk</p>
+                </div>
              </div>
 
-              {currentStep === 'captureVideo' && !isCapturingVideo && (
+              {currentStep === 'uploadVideo' ? (
                 <Button 
-                    onClick={handleStartVideoAnalysis} 
+                    onClick={handleVideoUpload} 
                     className="w-full mt-4"
-                    disabled={isLoading || !hasCameraPermission}
-                >
-                    <Camera className="mr-2 h-4 w-4" />
-                    Start Video Capture
-                </Button>
-              )}
-
-              {currentStep === 'captureVideo' && isCapturingVideo && (
-                <Button 
-                    onClick={handleStopVideoAnalysis} 
-                    className="w-full mt-4" 
-                    variant="destructive"
                     disabled={isLoading}
                 >
-                    <Square className="mr-2 h-4 w-4" />
-                    Stop Capture
+                    <Upload className="mr-2 h-4 w-4" />
+                    Upload Video
                 </Button>
-              )}
-
-              {currentStep !== 'captureVideo' && (
+              ) : (
                 <Button className="w-full mt-4" variant="outline" disabled>
-                    <Camera className="mr-2 h-4 w-4" />
-                    Video Capture
+                    <Upload className="mr-2 h-4 w-4" />
+                    Upload Video
                 </Button>
               )}
           </div>

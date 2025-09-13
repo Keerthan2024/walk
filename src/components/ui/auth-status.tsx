@@ -1,12 +1,12 @@
 
-import { CheckCircle2, Loader2 as Loader, XCircle, ShieldQuestion, UserCheck, Footprints, Video, UserPlus, Camera } from "lucide-react";
+import { CheckCircle2, Loader2 as Loader, XCircle, ShieldQuestion, UserCheck, Footprints, Video, UserPlus, Upload } from "lucide-react";
 import type { DetermineAuthenticationDecisionOutput } from "@/ai/flows/determine-authentication-decision";
 
 interface AuthStatusProps {
   isLoading: boolean;
   authResult: DetermineAuthenticationDecisionOutput | null;
   phase: "enrollment" | "authentication";
-  step: "idle" | "capturingSensor" | "recordSensor" | "captureVideo" | "analyzingVideo" | "authenticating" | "done";
+  step: "idle" | "capturingSensor" | "recordSensor" | "uploadVideo" | "analyzingVideo" | "authenticating" | "done";
 }
 
 export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusProps) {
@@ -62,14 +62,14 @@ export function AuthStatus({ isLoading, authResult, phase, step }: AuthStatusPro
       if (step === 'idle') { Icon = UserPlus; text = "Ready to Enroll"; }
       if (step === 'capturingSensor') { Icon = Footprints; text = "Recording..."; isSpinning = true; }
       if (step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
-      if (step === 'captureVideo') { Icon = Camera; text = "Awaiting Video"; }
+      if (step === 'uploadVideo') { Icon = Upload; text = "Awaiting Video"; }
       if (step === 'analyzingVideo') { Icon = Loader; text = "Analyzing..."; isSpinning = true;}
       if (step === 'done') { Icon = CheckCircle2; text = "Enrolled!"; }
   } else { // Authentication
       if (step === 'idle') { Icon = ShieldQuestion; text = "Ready to Authenticate"; }
       if (step === 'capturingSensor') { Icon = Footprints; text = "Recording..."; isSpinning = true; }
       if (step === 'recordSensor') { Icon = Footprints; text = "Recording Sensors"; }
-      if (step === 'captureVideo') { Icon = Camera; text = "Awaiting Video"; }
+      if (step === 'uploadVideo') { Icon = Upload; text = "Awaiting Video"; }
       if (step === 'analyzingVideo') { Icon = Loader; text = "Analyzing..."; isSpinning = true;}
       if (step === 'authenticating') { Icon = Loader; text = "Authenticating..."; isSpinning = true; }
       if (step === 'done' && !authResult) { Icon = CheckCircle2; text = "Ready"; }
