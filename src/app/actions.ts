@@ -35,13 +35,14 @@ export async function recordGaitData(input: RecordGaitDataInput): Promise<Record
       gyroscopeData: "Series of gyroscope readings from 15 steps",
     };
 
-    const mockPoseData = {
-      poseSequence: "Sequence of detected body joint coordinates over 15 steps from video",
+    // The video data is now passed directly to the AI flow
+    const poseData = {
+      poseSequence: input.videoDataUri,
     };
 
     const [sensorResult, poseResult] = await Promise.all([
       processSensorData(mockSensorData),
-      analyzePoseFeatures({ ...mockPoseData, poseSequence: input.videoDataUri }),
+      analyzePoseFeatures(poseData),
     ]);
     
     // In a real scenario, we'd store the detailed features.
@@ -68,9 +69,10 @@ export async function runGaitAuthentication(
       accelerometerData: "Series of accelerometer readings from 10 steps (auth)",
       gyroscopeData: "Series of gyroscope readings from 10 steps (auth)",
     };
-
+    
+    // The video data is now passed directly to the AI flow
     const mockAuthPoseData = {
-      poseSequence: "Sequence of detected body joint coordinates over 10 steps (auth) from video",
+      poseSequence: input.videoDataUri,
     };
 
     // In a real app, the AI flow would do a more complex comparison.
@@ -78,7 +80,7 @@ export async function runGaitAuthentication(
     // To make it more "real", we'll slightly alter the confidence from the reference.
     const [sensorResult, poseResult] = await Promise.all([
       processSensorData(mockAuthSensorData),
-      analyzePoseFeatures({ ...mockAuthPoseData, poseSequence: input.videoDataUri }),
+      analyzePoseFeatures(mockAuthPoseData),
     ]);
     
     // Simulate comparing the new data with the reference data.
