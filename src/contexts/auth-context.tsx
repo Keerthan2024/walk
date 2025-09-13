@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { User } from 'firebase/auth';
-import { onAuthStateChange, signInWithGoogle as firebaseSignIn, signOut as firebaseSignOut } from '@/lib/firebase/auth';
+import { onAuthStateChange, signInWithGoogle as firebaseSignIn, signOut as firebaseSignOut, signUpWithEmail as firebaseSignUp, signInWithEmail as firebaseSignInWithEmail } from '@/lib/firebase/auth';
 import { useToast } from "@/hooks/use-toast";
 
 interface AuthContextType {
@@ -10,6 +10,8 @@ interface AuthContextType {
   loading: boolean;
   signInWithGoogle: () => void;
   signOut: () => void;
+  signUpWithEmail: (email: string, password: string) => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -44,6 +46,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => {
     try {
       await firebaseSignOut();
+      toast({
+        title: "Signed Out",
+        description: "You have been successfully signed out.",
+      });
     } catch (error) {
       console.error("Error signing out: ", error);
       toast({
@@ -54,12 +60,46 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const signUpWithEmail = async (email: string, password: string) => {
+    try {
+      await firebaseSignUp(email, password);
+      toast({
+        title: "Registration Successful",
+        description: "Your account has been created. Welcome!",
+      });
+    } catch (error: any) {
+      console.error("Error signing up: ", error);
+      toast({
+        variant: "destructive",
+        title: "Registration Failed",
+        description: error.message || "Could not create your account. Please try again.",
+      });
+    }
+  }
 
-  const value = { user, loading, signInWithGoogle, signOut };
+  const signInWithEmail = async (email: string, password: string) => {
+    try {
+      await firebaseSignInWithEmail(email, password);
+       toast({
+        title: "Sign-in Successful",
+        description: "Welcome back!",
+      });
+    } catch (error: any) {
+      console.error("Error signing in: ", error);
+      toast({
+        variant: "destructive",
+        title: "Sign-in Failed",
+        description: error.message || "Could not sign you in. Please check your credentials.",
+      });
+    }
+  }
+
+
+  const value = { user, loading, signInWithGoogle, signOut, signUpWithEmail, signInWithEmail };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };
